@@ -1,0 +1,4 @@
+---
+pokemon_reborn_directory: "{{ ansible_facts['env']['HOME'] }}/Documents/My Games/Pokemon/Reborn"
+pokemon_reborn_url: https://pkmnfan.games/reborn-linux
+pokemon_reborn_app_image_base_name: Game.AppImage

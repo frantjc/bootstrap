@@ -6,43 +6,70 @@
 
 - name: Install
   when: not _stat.stat.exists
+  vars:
+    _deps:
+      - unzip
   block:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    # Only these get removed afterward, so packages that were already installed
+    # are left alone. megacmd comes from a .deb rather than a repo, so it's
+    # tracked separately.
+    - name: Find new apt packages
+      ansible.builtin.set_fact:
+        _new_deps: "{{ (_deps + ['megacmd']) | reject('in', ansible_facts.packages) | list }}"
+
+    - name: Install apt packages
+      become: true
+      ansible.builtin.apt:
+        name: "{{ _deps }}"
+
     - name: Install megacmd
       become: true
       ansible.builtin.apt:
         deb: https://mega.nz/linux/repo/xUbuntu_24.04/amd64/megacmd-xUbuntu_24.04_amd64.deb
 
-    - name: Tmp download dir
-      ansible.builtin.tempfile:
-        state: directory
-      register: _download
+    - name: Download and unpack
+      block:
+        - name: Tmp download dir
+          ansible.builtin.tempfile:
+            state: directory
+          register: _download
 
-    - name: Download
-      ansible.builtin.shell:
-        cmd: "mega-get {{ pokemon_rejuvenation_mega_url }} {{ _download.path }}"
+        - name: Download
+          ansible.builtin.shell:
+            cmd: "mega-get {{ pokemon_rejuvenation_mega_url }} {{ _download.path }}"
 
-    - name: Install dir
-      ansible.builtin.file:
-        path: "{{ pokemon_rejuvenation_directory }}"
-        state: directory
+        - name: Install dir
+          ansible.builtin.file:
+            path: "{{ pokemon_rejuvenation_directory }}"
+            state: directory
 
-    - name: Unzip
-      ansible.builtin.command:
-        chdir: "{{ pokemon_rejuvenation_directory }}"
-        cmd: unzip "{{ _download.path }}/Rejuvenation-14.0-linux.zip"
-        creates: "{{ pokemon_rejuvenation_directory }}/{{ pokemon_rejuvenation_app_image_base_name }}"
+        - name: Unzip
+          ansible.builtin.command:
+            chdir: "{{ pokemon_rejuvenation_directory }}"
+            cmd: unzip "{{ _download.path }}/Rejuvenation-14.0-linux.zip"
+            creates: "{{ pokemon_rejuvenation_directory }}/{{ pokemon_rejuvenation_app_image_base_name }}"
+      always:
+        - name: Clean up tmp dir
+          ansible.builtin.file:
+            path: "{{ _download.path }}"
+            state: absent
+          when: _download.path is defined
 
-    # - name: Tmp checkout dir
-    #   ansible.builtin.tempfile:
-    #     state: directory
-    #   register: _checkout
+        # mega-get leaves a MEGAcmd server running in the background.
+        - name: Stop MEGAcmd server
+          ansible.builtin.command:
+            cmd: mega-quit
+          changed_when: false
+          failed_when: false
+          when: "'megacmd' in _new_deps"
 
-    # - name: Clone
-    #   ansible.builtin.git:
-    #     repo: https://github.com/frantjc/pokemon-debug.git
-    #     dest: "{{ _checkout.path }}"
-
-    # - name: Apply debug patches
-    #   ansible.builtin.shell:
-    #     chdir: "{{ _checkout.path }}/rejuvenation"
-    #     cmd: make mini-debug crests POKEMON_REJUVENATION="{{ pokemon_rejuvenation_directory }}"
+        - name: Remove apt packages
+          become: true
+          ansible.builtin.apt:
+            name: "{{ _new_deps }}"
+            state: absent
+          when: _new_deps | length > 0

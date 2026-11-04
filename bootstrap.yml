@@ -12,6 +12,7 @@
     # - role: kubectl
     # - role: kind
     # - role: mise
+    # - role: openrct2
     # - role: pokemon
     # - role: pbpaste
     # - role: rvgl

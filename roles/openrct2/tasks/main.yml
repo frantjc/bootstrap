@@ -1,11 +1,6 @@
 ---
-- name: Add apt repository
-  become: true
-  ansible.builtin.apt_repository:
-    repo: ppa:openrct2/master
-
-- name: Install apt packages
-  become: true
-  ansible.builtin.apt:
+- name: Install
+  community.general.flatpak:
+    method: user
     name:
-      - openrct2
+      - io.openrct2.OpenRCT2

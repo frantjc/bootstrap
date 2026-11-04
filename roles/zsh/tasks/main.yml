@@ -1,6 +1,12 @@
 ---
-- name: Install zsh
+- name: Install
   become: true
   ansible.builtin.apt:
     name:
       - zsh
+
+- name: Set login shell
+  become: true
+  ansible.builtin.user:
+    name: "{{ ansible_facts['env']['USER'] }}"
+    shell: /usr/bin/zsh

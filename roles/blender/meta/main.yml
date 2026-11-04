@@ -1,6 +1,5 @@
 ---
 dependencies:
-  - role: docker
   - role: mise
     vars:
       mise_tools:

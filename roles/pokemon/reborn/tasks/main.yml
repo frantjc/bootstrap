@@ -1,30 +1,64 @@
 ---
 - name: Stat
   ansible.builtin.stat:
-    path: "{{ ansible_facts['env']['HOME'] }}/pokemon/reborn/Game.AppImage"
+    path: "{{ pokemon_reborn_directory }}/{{ pokemon_reborn_app_image_base_name }}"
   register: _stat
 
 - name: Install
   when: not _stat.stat.exists
+  vars:
+    _deps:
+      - curl
+      - unzip
   block:
-    - name: Tmp download dir
-      ansible.builtin.tempfile:
-        state: directory
-      register: _download
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
 
-    - name: Download
-      ansible.builtin.shell:
-        cmd: curl -fsSLo "{{ _download.path }}/reborn-linux.zip" https://pkmnfan.games/reborn-linux
+    # Only these get removed afterward, so packages that were already installed
+    # are left alone.
+    - name: Find new apt packages
+      ansible.builtin.set_fact:
+        _new_deps: "{{ _deps | reject('in', ansible_facts.packages) | list }}"
 
-    - name: Install dir
-      ansible.builtin.file:
-        path: "{{ ansible_facts['env']['HOME'] }}/pokemon/reborn"
-        state: directory
+    - name: Install apt packages
+      become: true
+      ansible.builtin.apt:
+        name: "{{ _deps }}"
 
-    - name: Unzip
-      ansible.builtin.shell:
-        chdir: "{{ ansible_facts['env']['HOME'] }}/pokemon/reborn"
-        cmd: |
-          unzip "{{ _download.path }}/reborn-linux.zip"
-          chmod +x "{{ ansible_facts['env']['HOME'] }}/pokemon/reborn/Game.AppImage"
-        creates: "{{ ansible_facts['env']['HOME'] }}/pokemon/reborn/Game.AppImage"
+    - name: Download and unpack
+      block:
+        - name: Tmp download dir
+          ansible.builtin.tempfile:
+            state: directory
+          register: _download
+
+        - name: Download
+          ansible.builtin.shell:
+            cmd: curl -fsSLo "{{ _download.path }}/reborn-linux.zip" "{{ pokemon_reborn_url }}"
+
+        - name: Install dir
+          ansible.builtin.file:
+            path: "{{ pokemon_reborn_directory }}"
+            state: directory
+
+        - name: Unzip
+          ansible.builtin.shell:
+            chdir: "{{ pokemon_reborn_directory }}"
+            cmd: |
+              unzip "{{ _download.path }}/reborn-linux.zip"
+              chmod +x "{{ pokemon_reborn_directory }}/{{ pokemon_reborn_app_image_base_name }}"
+            creates: "{{ pokemon_reborn_directory }}/{{ pokemon_reborn_app_image_base_name }}"
+      always:
+        - name: Clean up tmp dir
+          ansible.builtin.file:
+            path: "{{ _download.path }}"
+            state: absent
+          when: _download.path is defined
+
+        - name: Remove apt packages
+          become: true
+          ansible.builtin.apt:
+            name: "{{ _new_deps }}"
+            state: absent
+          when: _new_deps | length > 0

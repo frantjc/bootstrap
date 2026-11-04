@@ -1,5 +1,5 @@
 ---
 - name: Install
   ansible.builtin.shell:
-    cmd: curl -fsSL https://zed.dev/install.sh | bash
+    cmd: curl -fsSL https://zed.dev/install.sh | {{ ansible_facts['env']['SHELL'] }}
     creates: "{{ ansible_facts['env']['HOME'] }}/.local/zed.app"

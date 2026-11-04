@@ -1,66 +1,73 @@
 ---
+# install.sh copies the source to /usr/src/xone-<version> (no "v" prefix), so
+# this skips reinstalling the same version but reinstalls when xone_version is bumped.
+- name: Check for xone
+  ansible.builtin.stat:
+    path: "/usr/src/xone-{{ xone_version | regex_replace('^v', '') }}"
+  register: _stat
 
-- name: Install
+- name: Install xone
   when: not _stat.stat.exists
   vars:
-    _deps:
-      - git
+    # Kept installed: DKMS rebuilds the module on kernel upgrades.
+    _runtime_deps:
       - dkms
+      - linux-headers-generic
+    # Removed afterward if they weren't already installed.
+    _build_deps:
+      - git
+      - curl
+      - libarchive-tools # bsdtar, for install/firmware.sh
   block:
     - name: Gather package facts
       ansible.builtin.package_facts:
         manager: apt
 
     # Only these get removed afterward, so packages that were already installed
-    # (e.g. build-essential for other roles) are left alone.
-    - name: Find new apt packages
+    # (e.g. git for other roles) are left alone.
+    - name: Find new build deps
       ansible.builtin.set_fact:
-        _new_deps: "{{ _deps | reject('in', ansible_facts.packages) | list }}"
+        _new_deps: "{{ _build_deps | reject('in', ansible_facts.packages) | list }}"
 
     - name: Install apt packages
       become: true
       ansible.builtin.apt:
-        name: "{{ _deps }}"
+        name: "{{ _runtime_deps + _build_deps }}"
 
-    - name: Tmp checkout dir
-      ansible.builtin.tempfile:
-        state: directory
-      register: _checkout
-
-    - name: Install
+    - name: Build and install
       block:
         - name: Tmp checkout dir
           ansible.builtin.tempfile:
             state: directory
           register: _checkout
 
-        - name: Clone
+        # Not shallow: install.sh derives the version from `git describe --tags`.
+        - name: Clone xone
           ansible.builtin.git:
-            repo: https://github.com/medusalix/xone.git
+            repo: "{{ xone_repo }}"
             dest: "{{ _checkout.path }}"
-            version: master
+            version: "{{ xone_version }}"
 
-        - name: Install
+        - name: Run install.sh
           become: true
-          ansible.builtin.shell:
+          ansible.builtin.command:
             chdir: "{{ _checkout.path }}"
             cmd: ./install.sh
 
         - name: Get firmware
           become: true
-          ansible.builtin.shell:
+          ansible.builtin.command:
             chdir: "{{ _checkout.path }}"
-            cmd: ./xone-get-firmware.sh
+            cmd: ./install/firmware.sh --skip-disclaimer
       always:
-        - name: Clean up tmp dirs
+        - name: Clean up tmp dir
           become: true
           ansible.builtin.file:
-            path: "{{ item }}"
+            path: "{{ _checkout.path }}"
             state: absent
-          loop:
-            - "{{ _checkout.path }}"
+          when: _checkout.path is defined
 
-        - name: Remove apt packages
+        - name: Remove build deps
           become: true
           ansible.builtin.apt:
             name: "{{ _new_deps }}"
