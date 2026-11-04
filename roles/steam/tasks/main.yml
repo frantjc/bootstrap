@@ -1,6 +1,6 @@
 ---
 - name: Install
   become: true
-  community.general.snap:
+  ansible.builtin.apt:
     name:
       - steam

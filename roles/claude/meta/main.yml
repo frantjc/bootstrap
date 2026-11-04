@@ -5,7 +5,7 @@ dependencies:
       mise_tool_aliases:
         copilot-api: npm:@jeffreycao/copilot-api
       mise_tools:
-        - claude@2.1.284
+        - claude@2.1.317
         - node@25.8.1
         - copilot-api@2.6.23
-        - rtk@0.50.0
+        - rtk@1.1.0

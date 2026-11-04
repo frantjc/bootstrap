@@ -6,74 +6,98 @@
 
 - name: Install
   when: not _stat.stat.exists
+  vars:
+    _deps:
+      - build-essential
+      - cmake
+      - deutex
+      - libcurl4-gnutls-dev
+      - libasound2-dev
+      - libegl1-mesa-dev
+      - libcairo2-dev
+      - libgl1-mesa-dev
+      - libglu1-mesa-dev
+      - libjsoncpp-dev
+      - libpango1.0-dev
+      - libpng-dev
+      - libportmidi-dev
+      - libsdl2-dev
+      - libsdl2-mixer-dev
+      - libwayland-dev
+      - libx11-dev
+      - libxft-dev
+      - libzstd-dev
+      - zlib1g-dev
   block:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    # Only these get removed afterward, so packages that were already installed
+    # (e.g. build-essential for other roles) are left alone.
+    - name: Find new apt packages
+      ansible.builtin.set_fact:
+        _new_deps: "{{ _deps | reject('in', ansible_facts.packages) | list }}"
+
     - name: Install apt packages
       become: true
       ansible.builtin.apt:
-        name: &deps
-          - build-essential
-          - cmake
-          - deutex
-          - libcurl4-gnutls-dev
-          - libasound2-dev
-          - libegl1-mesa-dev
-          - libcairo2-dev
-          - libgl1-mesa-dev
-          - libglu1-mesa-dev
-          - libjsoncpp-dev
-          - libpango1.0-dev
-          - libpng-dev
-          - libportmidi-dev
-          - libsdl2-dev
-          - libsdl2-mixer-dev
-          - libwayland-dev
-          - libx11-dev
-          - libxft-dev
-          - libzstd-dev
-          - zlib1g-dev
+        name: "{{ _deps }}"
 
     - name: Tmp checkout dir
       ansible.builtin.tempfile:
         state: directory
       register: _checkout
 
-    - name: Clone
-      ansible.builtin.git:
-        repo: https://github.com/odamex/odamex.git
-        dest: "{{ checkout.path }}"
-        version: stable
-
     - name: Tmp build dir
       ansible.builtin.tempfile:
         state: directory
       register: _build
 
-    - name: Cmake
-      become: true
-      ansible.builtin.shell:
-        chdir: "{{ _build.path }}"
-        cmd: >-
-          cmake {{ _checkout.path }} \
-            -DBUILD_SERVER=0 \
-            -DBUILD_CLIENT=1 \
-            -DBUILD_LAUNCHER=0 \
-            -DBUILD_MASTER=0 \
-            -DBUILD_OR_FAIL=1 \
-            -DCMAKE_BUILD_TYPE=MinSizeRel \
-            -DCMAKE_C_COMPILER=gcc \
-            -DCMAKE_C_FLAGS="-O2 -w" \
-            -DCMAKE_CXX_COMPILER=g++ \
-            -DCMAKE_CXX_FLAGS="-O2 -w"
+    - name: Build and install
+      block:
+        - name: Clone
+          ansible.builtin.git:
+            repo: https://github.com/odamex/odamex.git
+            dest: "{{ _checkout.path }}"
+            version: stable
 
-    - name: Make
-      become: true
-      ansible.builtin.shell:
-        chdir: "{{ _build.path }}"
-        cmd: make -j$(nproc) odamex install
-        creates: /usr/local/bin/odamex
+        - name: Cmake
+          become: true
+          ansible.builtin.shell:
+            chdir: "{{ _build.path }}"
+            cmd: >-
+              cmake {{ _checkout.path }} \
+                -DBUILD_SERVER=0 \
+                -DBUILD_CLIENT=1 \
+                -DBUILD_LAUNCHER=0 \
+                -DBUILD_MASTER=0 \
+                -DBUILD_OR_FAIL=1 \
+                -DCMAKE_BUILD_TYPE=MinSizeRel \
+                -DCMAKE_C_COMPILER=gcc \
+                -DCMAKE_C_FLAGS="-O2 -w" \
+                -DCMAKE_CXX_COMPILER=g++ \
+                -DCMAKE_CXX_FLAGS="-O2 -w"
 
-    - name: Remove apt packages
-      become: true
-      ansible.builtin.apt:
-        name: *deps
-        state: absent
+        - name: Make
+          become: true
+          ansible.builtin.shell:
+            chdir: "{{ _build.path }}"
+            cmd: make -j$(nproc) odamex install
+            creates: /usr/local/bin/odamex
+      always:
+        - name: Clean up tmp dirs
+          become: true
+          ansible.builtin.file:
+            path: "{{ item }}"
+            state: absent
+          loop:
+            - "{{ _checkout.path }}"
+            - "{{ _build.path }}"
+
+        - name: Remove apt packages
+          become: true
+          ansible.builtin.apt:
+            name: "{{ _new_deps }}"
+            state: absent
+          when: _new_deps | length > 0

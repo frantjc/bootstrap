@@ -3,23 +3,57 @@
   become: true
   ansible.builtin.apt:
     name:
+      - meson
+      - libsystemd-dev
+      - pkg-config
+      - ninja-build
       - git
+      - dbus-user-session
+      - libdbus-1-dev
+      - libinih-dev
+      - build-essential
 
 - name: Tmp checkout dir
   ansible.builtin.tempfile:
     state: directory
   register: _checkout
 
-- name: Clone
-  ansible.builtin.git:
-    repo: https://github.com/feralinteractive/gamemode.git
-    dest: "{{ _checkout.path }}"
-    version: 1.8.2
+- name: Build and install
+  block:
+    - name: Clone
+      ansible.builtin.git:
+        repo: https://github.com/feralinteractive/gamemode.git
+        dest: "{{ _checkout.path }}"
+        version: 1.8.2
 
-- name: Bootstrap
-  ansible.builtin.shell:
-    chdir: "{{ _checkout.path }}"
-    cmd: ./bootstrap.sh
+    - name: Bootstrap
+      become: true
+      ansible.builtin.shell:
+        chdir: "{{ _checkout.path }}"
+        cmd: ./bootstrap.sh
+      environment:
+        # Skips the interactive install prompt.
+        CI: "true"
+  always:
+    - name: Clean up checkout dir
+      become: true
+      ansible.builtin.file:
+        path: "{{ _checkout.path }}"
+        state: absent
+
+# gamemode's polkit rule only lets members of this group change the CPU governor.
+- name: Group
+  become: true
+  ansible.builtin.group:
+    name: gamemode
+
+- name: Add user to group
+  become: true
+  ansible.builtin.user:
+    name: "{{ ansible_user_id }}"
+    groups:
+      - gamemode
+    append: true
 
 - name: Test
   ansible.builtin.command: gamemoded -t

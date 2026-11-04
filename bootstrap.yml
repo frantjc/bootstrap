@@ -7,10 +7,9 @@
     # - role: dagger
     # - role: discord
     # - role: editor
-    # TODO(frantjc):
-    # - role: gamemoded
+    # - role: gamemode
     # - role: jellyfin
-    - role: kubectl
+    # - role: kubectl
     # - role: kind
     # - role: mise
     # - role: pokemon

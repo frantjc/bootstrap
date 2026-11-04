@@ -1,7 +1,0 @@
----
-dependencies:
-  - role: mise
-    vars:
-      mise_tools:
-        - opencode
-        - rtk@0.42.1

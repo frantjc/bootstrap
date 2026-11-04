@@ -1,4 +1,0 @@
----
-- name: Configure RTK
-  ansible.builtin.command:
-    cmd: rtk init --global --auto-patch --hook-only

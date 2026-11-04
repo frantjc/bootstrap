@@ -1,30 +1,68 @@
 ---
-- name: Install apt packages
-  become: true
-  ansible.builtin.apt:
-    name:
-      - git
-      - dkms
-
-- name: Tmp checkout dir
-  ansible.builtin.tempfile:
-    state: directory
-  register: _checkout
-
-- name: Clone
-  ansible.builtin.git:
-    repo: https://github.com/medusalix/xone.git
-    dest: "{{ _checkout.path }}"
-    version: master
 
 - name: Install
-  become: true
-  ansible.builtin.shell:
-    chdir: "{{ _checkout.path }}"
-    cmd: ./install.sh
+  when: not _stat.stat.exists
+  vars:
+    _deps:
+      - git
+      - dkms
+  block:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
 
-- name: Get firmware
-  become: true
-  ansible.builtin.shell:
-    chdir: "{{ _checkout.path }}"
-    cmd: ./xone-get-firmware.sh
+    # Only these get removed afterward, so packages that were already installed
+    # (e.g. build-essential for other roles) are left alone.
+    - name: Find new apt packages
+      ansible.builtin.set_fact:
+        _new_deps: "{{ _deps | reject('in', ansible_facts.packages) | list }}"
+
+    - name: Install apt packages
+      become: true
+      ansible.builtin.apt:
+        name: "{{ _deps }}"
+
+    - name: Tmp checkout dir
+      ansible.builtin.tempfile:
+        state: directory
+      register: _checkout
+
+    - name: Install
+      block:
+        - name: Tmp checkout dir
+          ansible.builtin.tempfile:
+            state: directory
+          register: _checkout
+
+        - name: Clone
+          ansible.builtin.git:
+            repo: https://github.com/medusalix/xone.git
+            dest: "{{ _checkout.path }}"
+            version: master
+
+        - name: Install
+          become: true
+          ansible.builtin.shell:
+            chdir: "{{ _checkout.path }}"
+            cmd: ./install.sh
+
+        - name: Get firmware
+          become: true
+          ansible.builtin.shell:
+            chdir: "{{ _checkout.path }}"
+            cmd: ./xone-get-firmware.sh
+      always:
+        - name: Clean up tmp dirs
+          become: true
+          ansible.builtin.file:
+            path: "{{ item }}"
+            state: absent
+          loop:
+            - "{{ _checkout.path }}"
+
+        - name: Remove apt packages
+          become: true
+          ansible.builtin.apt:
+            name: "{{ _new_deps }}"
+            state: absent
+          when: _new_deps | length > 0
