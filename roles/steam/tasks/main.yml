@@ -4,3 +4,20 @@
   ansible.builtin.apt:
     name:
       - steam
+
+- name: Look up default steam:// handlers
+  ansible.builtin.command:
+    argv: [xdg-mime, query, default, "{{ item }}"]
+  loop:
+    - x-scheme-handler/steam
+    - x-scheme-handler/steamlink
+  register: _steam_handlers
+  changed_when: false
+
+- name: Make Steam the default steam:// handler
+  ansible.builtin.command:
+    argv: [xdg-mime, default, steam.desktop, "{{ item.item }}"]
+  loop: "{{ _steam_handlers.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.stdout != 'steam.desktop'

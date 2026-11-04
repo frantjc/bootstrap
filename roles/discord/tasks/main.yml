@@ -4,3 +4,10 @@
   community.general.snap:
     name:
       - discord
+
+- name: Open steam:// links with Steam
+  ansible.builtin.include_role:
+    name: steam
+    tasks_from: links
+  vars:
+    steam_links_app_id: snap.discord

@@ -1,0 +1,13 @@
+---
+- name: Install
+  community.general.flatpak:
+    method: user
+    name:
+      - io.github.ebkr.r2modman
+
+- name: Open steam:// links with Steam
+  ansible.builtin.include_role:
+    name: steam
+    tasks_from: links
+  vars:
+    steam_links_app_id: io.github.ebkr.r2modman

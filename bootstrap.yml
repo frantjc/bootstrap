@@ -3,9 +3,9 @@
   hosts: all
   roles:
     # - role: blender
-    - role: claude
+    # - role: claude
     # - role: dagger
-    # - role: discord
+    - role: discord
     # - role: editor
     # - role: gamemode
     # - role: jellyfin
@@ -15,8 +15,9 @@
     # - role: openrct2
     # - role: pokemon
     # - role: pbpaste
+    - role: r2modman
     # - role: rvgl
     # - role: spotify
-    # - role: steam
+    - role: steam
     # - role: terminal
     # - role: xone
