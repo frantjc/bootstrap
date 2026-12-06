@@ -1,0 +1,12 @@
+---
+# uv installs and owns every Python; mise only installs uv. A project pins its version in
+# .python-version or requires-python, which uv reads, rather than in mise.toml.
+dependencies:
+  - role: mise
+    vars:
+      mise_tools:
+        - uv@0.13.13
+      mise_settings:
+        # Only activate .venv: `uv run` and `uv sync` create it with the project's Python, where
+        # mise's create would use its own.
+        python.uv_venv_auto: source

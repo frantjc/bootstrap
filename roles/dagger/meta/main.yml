@@ -3,8 +3,13 @@ dependencies:
   - role: docker
   - role: mise
     vars:
+      mise_tool_aliases:
+        dagger: github:frantjc/dagger
       mise_tools:
-        - dagger@0.21.11
+        - dagger@1.0.0-beta.31-frantjc.1
+      mise_settings:
+        # mise-versions.jdx.dev does not index the frantjc/dagger fork, so resolve releases from GitHub directly
+        use_versions_host: "false"
       mise_env:
         DAGGER_NO_NAG: 1
         DO_NOT_TRACK: 1

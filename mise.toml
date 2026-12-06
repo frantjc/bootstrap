@@ -1,10 +1,9 @@
 [tools]
-# 2.22.0+ matches sudo-rs's become prompt (ansible/ansible#86175), which Ubuntu 26.04 uses by default.
-ansible-core = "2.22.1"
+uv = "0.13.13"
 
 [hooks]
-postinstall = "ansible-galaxy collection install -r {{config_root}}/requirements.yml"
+postinstall = "uv run --project {{config_root}} ansible-galaxy collection install -r {{config_root}}/requirements.yml"
 
 [tasks.bootstrap]
 description = "Bootstrap this machine"
-run = "ansible-playbook {{config_root}}/bootstrap.yml -K -i {{config_root}}/inventory/localhost.ini"
+run = "uv run --project {{config_root}} ansible-playbook {{config_root}}/bootstrap.yml -K -i {{config_root}}/inventory/localhost.ini"

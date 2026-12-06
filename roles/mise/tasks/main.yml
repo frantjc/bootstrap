@@ -13,6 +13,12 @@
     block: |
       eval "$(mise activate zsh)"
 
+# Before tools are installed, since settings such as use_versions_host change how versions resolve.
+- name: Configure settings
+  ansible.builtin.command:
+    cmd: mise settings set {{ item.key }} {{ item.value | quote }}
+  loop: "{{ mise_settings | default({}) | dict2items }}"
+
 - name: Set tool aliases
   ansible.builtin.command:
     chdir: "{{ ansible_facts['env']['HOME'] }}/.config/mise"
@@ -28,11 +34,6 @@
   ansible.builtin.command:
     cmd: mise set --global {{ item.key }}={{ item.value }}
   loop: "{{ mise_env | default({}) | dict2items }}"
-
-- name: Configure settings
-  ansible.builtin.command:
-    cmd: mise settings set {{ item.key }} {{ item.value }}
-  loop: "{{ mise_settings | default({}) | dict2items }}"
 
 - name: Set shell aliases
   ansible.builtin.command:

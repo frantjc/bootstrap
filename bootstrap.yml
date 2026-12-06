@@ -8,17 +8,27 @@
     # - role: discord
     # - role: editor
     # - role: gamemode
+    # - role: gh
     # - role: jellyfin
-    # - role: kubectl
+    - role: kubectl
     # - role: kind
-    # - role: mise
+    - role: mise
+      vars:
+        mise_tools:
+          - sofka@0.42.1
+          - yq@4.54.3
+        mise_shell_aliases:
+          k: kubectl
+          k9: sofka
+          k9s: sofka
     # - role: openrct2
     # - role: pokemon
+    # - role: python
     - role: rex
-    # - role: pbpaste
+    - role: pbpaste
     # - role: r2modman
     # - role: rvgl
     # - role: spotify
     # - role: steam
-    - role: terminal
+    # - role: terminal
     # - role: xone

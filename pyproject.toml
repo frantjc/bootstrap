@@ -1,0 +1,11 @@
+[project]
+name = "bootstrap"
+version = "0.0.0"
+requires-python = ">=3.14"
+dependencies = [
+    # 2.22.0+ matches sudo-rs's become prompt (ansible/ansible#86175), which Ubuntu 26.04 uses by default.
+    "ansible-core==2.22.1",
+]
+
+[tool.uv]
+package = false

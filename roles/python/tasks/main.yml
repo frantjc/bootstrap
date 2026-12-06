@@ -1,0 +1,6 @@
+---
+- name: Install Python
+  ansible.builtin.command:
+    cmd: mise exec uv -- uv python install {{ python_version | quote }} --default
+  register: _python_install
+  changed_when: "'Installed' in _python_install.stderr"

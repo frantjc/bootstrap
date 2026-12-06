@@ -1,0 +1,8 @@
+---
+dependencies:
+  - role: mise
+    vars:
+      mise_tools:
+        - gh@2.106.1
+      mise_settings:
+        github.credential_command: gh auth token
