@@ -1,0 +1,25 @@
+---
+# Like `gh auth setup-git`, but through mise's shim instead of the absolute path of one
+# installed version, which breaks once mise prunes that version. The shim also works
+# where `mise activate` has not put gh on PATH, such as git run from an IDE.
+# The empty value first resets helpers configured elsewhere, as `gh auth setup-git` does.
+- name: Configure git credential helper
+  vars:
+    _gh_helper: "!{{ ansible_facts['env']['HOME'] }}/.local/share/mise/shims/gh auth git-credential"
+  ansible.builtin.shell:
+    cmd: |
+      set -e
+      key='credential.{{ item }}.helper'
+      want=$(printf '\n%s' {{ _gh_helper | quote }})
+      have=$(git config --global --get-all "$key" || true)
+      [ "$have" = "$want" ] && exit 0
+      git config --global --unset-all "$key" || true
+      git config --global --add "$key" ''
+      git config --global --add "$key" {{ _gh_helper | quote }}
+      echo changed
+    executable: /bin/bash
+  register: _gh_git_helper
+  changed_when: "'changed' in _gh_git_helper.stdout"
+  loop:
+    - https://github.com
+    - https://gist.github.com

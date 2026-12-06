@@ -4,3 +4,20 @@
   ansible.builtin.apt:
     name:
       - podman
+      - golang-docker-credential-helpers
+
+# Podman ignores credsStore; it only reads credential-helpers from registries.conf.
+# A drop-in leaves the rest of registries.conf alone.
+- name: Create registries.conf.d
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/containers/registries.conf.d"
+    state: directory
+    mode: "0755"
+
+- name: Use docker-credential-secretservice
+  ansible.builtin.copy:
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/containers/registries.conf.d/50-secretservice.conf"
+    content: |
+      # Logins go to the first helper; auth files are still read for older ones.
+      credential-helpers = ["secretservice", "containers-auth.json"]
+    mode: "0644"

@@ -10,3 +10,8 @@
     name:
       - podman
     state: absent
+
+- name: Stop using docker-credential-secretservice
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/containers/registries.conf.d/50-secretservice.conf"
+    state: absent

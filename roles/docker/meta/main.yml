@@ -9,3 +9,4 @@ dependencies:
   - role: docker/podman
     vars:
       podman_state: "{{ 'present' if docker == 'podman' else 'absent' }}"
+  - role: secret-tool

@@ -8,3 +8,27 @@
       - containerd.io
       - docker-buildx-plugin
       - docker-compose-plugin
+      - golang-docker-credential-helpers
+
+- name: Read config
+  ansible.builtin.slurp:
+    src: "{{ ansible_facts['env']['HOME'] }}/.docker/config.json"
+  register: _docker_config
+  failed_when: false
+
+- name: Create config directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.docker"
+    state: directory
+    mode: "0700"
+
+- name: Use docker-credential-secretservice
+  ansible.builtin.copy:
+    dest: "{{ ansible_facts['env']['HOME'] }}/.docker/config.json"
+    content: >-
+      {{
+        _docker_config.content | default('e30=') | b64decode | from_json
+        | combine({'credsStore': 'secretservice'})
+        | to_nice_json(indent=2)
+      }}
+    mode: "0600"
