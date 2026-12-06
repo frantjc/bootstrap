@@ -1,0 +1,16 @@
+---
+rex_state: present
+# How to install Rex (ref: https://www.superlogical.com/rex/docs/linux/installation):
+#   package: the rex package from the Rex apt repository (the install script's default).
+#   tarball: only the binary, into /usr/local/bin (--tarball).
+#   user:    only the binary, into ~/.local/bin, without root (--user).
+rex_install: package
+# stable, preview or snapshot (--channel).
+rex_channel: stable
+# Path to a release archive on the target, to install it instead of downloading one
+# (--tarball-file). Only for rex_install tarball or user.
+rex_tarball_file: ""
+# Set up a personal Rex server that starts at boot (`rex server install`). The script
+# already does this for rex_install user.
+rex_server_install: true
+rex_install_script: https://pkgs.superlogical.com/rex/install.sh

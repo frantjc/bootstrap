@@ -6,3 +6,6 @@ dependencies:
   - role: docker/nerdctl
     vars:
       nerdctl_state: "{{ 'present' if docker == 'nerdctl' else 'absent' }}"
+  - role: docker/podman
+    vars:
+      podman_state: "{{ 'present' if docker == 'podman' else 'absent' }}"

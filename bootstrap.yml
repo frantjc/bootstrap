@@ -5,7 +5,7 @@
     # - role: blender
     # - role: claude
     # - role: dagger
-    - role: discord
+    # - role: discord
     # - role: editor
     # - role: gamemode
     # - role: jellyfin
@@ -14,10 +14,11 @@
     # - role: mise
     # - role: openrct2
     # - role: pokemon
+    - role: rex
     # - role: pbpaste
-    - role: r2modman
+    # - role: r2modman
     # - role: rvgl
     # - role: spotify
-    - role: steam
-    # - role: terminal
+    # - role: steam
+    - role: terminal
     # - role: xone

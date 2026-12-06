@@ -1,0 +1,27 @@
+---
+- name: Check personal server
+  ansible.builtin.command:
+    cmd: systemctl --user is-enabled rex.socket
+  register: _rex_server
+  changed_when: false
+  failed_when: false
+
+- name: Uninstall personal server
+  when: _rex_server.rc == 0
+  ansible.builtin.command:
+    cmd: rex server uninstall
+
+- name: Stop personal server
+  ansible.builtin.command:
+    cmd: rex server stop
+  changed_when: false
+  failed_when: false
+
+- name: Remove package install
+  ansible.builtin.include_tasks: uninstall-package.yml
+
+- name: Remove tarball install
+  ansible.builtin.include_tasks: uninstall-tarball.yml
+
+- name: Remove user install
+  ansible.builtin.include_tasks: uninstall-user.yml

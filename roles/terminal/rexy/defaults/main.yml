@@ -1,0 +1,5 @@
+---
+rexy_state: present
+rexy_repo: https://github.com/haydn-jones/rexy
+# Rexy has no releases, so pin a commit.
+rexy_version: 13cf0d0c0f22092181dfe7952310b1bbabc75d66

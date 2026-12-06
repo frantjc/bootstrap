@@ -1,0 +1,57 @@
+---
+- name: Validate rex_install
+  ansible.builtin.assert:
+    that:
+      - rex_install in ['package', 'tarball', 'user']
+      - rex_channel in ['stable', 'preview', 'snapshot']
+      - not (rex_tarball_file and rex_install == 'package')
+    fail_msg: rex_install must be package, tarball or user; rex_channel stable, preview or snapshot; rex_tarball_file needs rex_install tarball or user.
+
+# The install script refuses to put a binary over a packaged rex, and copies left behind
+# by another rex_install could come first on PATH.
+- name: Remove package install
+  when: rex_install != 'package'
+  ansible.builtin.include_tasks: uninstall-package.yml
+
+- name: Remove tarball install
+  when: rex_install != 'tarball'
+  ansible.builtin.include_tasks: uninstall-tarball.yml
+
+- name: Remove user install
+  when: rex_install != 'user'
+  ansible.builtin.include_tasks: uninstall-user.yml
+
+# Run as root for package and tarball, so the script needs no sudo of its own. As root
+# without --tarball, it installs the rex package on Debian and Ubuntu.
+- name: Install
+  become: "{{ rex_install != 'user' }}"
+  vars:
+    _rex_args: >-
+      --channel {{ rex_channel | quote }}
+      {% if rex_tarball_file %}--tarball-file {{ rex_tarball_file | quote }}
+      {% elif rex_install == 'tarball' %}--tarball{% endif %}
+      {% if rex_install == 'user' %}--user{% endif %}
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL {{ rex_install_script }} | sh -s -- {{ _rex_args }}
+    creates: >-
+      {{
+        {
+          'package': '/usr/bin/rex',
+          'tarball': '/usr/local/bin/rex',
+          'user': ansible_facts['env']['HOME'] + '/.local/bin/rex',
+        }[rex_install]
+      }}
+
+# `rex server install` enables the socket; rex.service stays disabled and starts on demand.
+- name: Check personal server
+  when: rex_server_install and rex_install != 'user'
+  ansible.builtin.command:
+    cmd: systemctl --user is-enabled rex.socket
+  register: _rex_server
+  changed_when: false
+  failed_when: false
+
+- name: Install personal server
+  when: rex_server_install and rex_install != 'user' and _rex_server.rc != 0
+  ansible.builtin.command:
+    cmd: rex server install

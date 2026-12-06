@@ -1,0 +1,22 @@
+---
+- name: Install
+  become: true
+  ansible.builtin.apt:
+    deb: "{{ ghostty_deb }}"
+
+- name: Make config dir
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/ghostty"
+    state: directory
+    mode: "0755"
+
+# Fixes "unknown terminal type" over ssh: installs xterm-ghostty's terminfo on the remote
+# host, or falls back to TERM=xterm-256color when it can't.
+- name: Configure
+  ansible.builtin.blockinfile:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/ghostty/config"
+    create: true
+    mode: "0644"
+    marker: "# {mark} ANSIBLE MANAGED BLOCK"
+    block: |
+      shell-integration-features = ssh-env,ssh-terminfo

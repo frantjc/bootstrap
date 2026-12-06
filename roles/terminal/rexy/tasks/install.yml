@@ -1,0 +1,90 @@
+---
+# Rexy connects to a Rex server on this machine. Included here instead of in meta, so
+# that choosing another terminal doesn't install Rex.
+- name: Install rex
+  ansible.builtin.include_role:
+    name: rex
+
+- name: Read installed rexy version
+  ansible.builtin.slurp:
+    src: "{{ ansible_facts['env']['HOME'] }}/.local/share/rexy/version"
+  register: _rexy_installed
+  failed_when: false
+
+- name: Install rexy
+  when: >-
+    _rexy_installed.content is not defined
+    or (_rexy_installed.content | b64decode | trim) != rexy_version
+  block:
+    - name: Install build deps
+      become: true
+      ansible.builtin.apt:
+        name:
+          - git
+          - build-essential
+
+    - name: Build and install
+      block:
+        - name: Tmp checkout dir
+          ansible.builtin.tempfile:
+            state: directory
+          register: _checkout
+
+        - name: Clone rexy
+          ansible.builtin.git:
+            repo: "{{ rexy_repo }}"
+            dest: "{{ _checkout.path }}"
+            version: "{{ rexy_version }}"
+
+        # Rexy pins Zig in its mise.toml, which has to be trusted, and Rust in its
+        # rust-toolchain.toml, which mise only reads as an idiomatic version file when told to.
+        - name: Build
+          environment:
+            MISE_TRUSTED_CONFIG_PATHS: "{{ _checkout.path }}"
+            MISE_IDIOMATIC_VERSION_FILE_ENABLE_TOOLS: rust
+          ansible.builtin.command:
+            chdir: "{{ _checkout.path }}"
+            cmd: "{{ item }}"
+          loop:
+            - mise install
+            - mise exec -- cargo build --release --locked
+
+        - name: Make dirs
+          ansible.builtin.file:
+            path: "{{ ansible_facts['env']['HOME'] }}/.local/{{ item }}"
+            state: directory
+            mode: "0755"
+          loop:
+            - bin
+            - share/applications
+            - share/icons/hicolor/scalable/apps
+            - share/rexy
+
+        - name: Install files
+          ansible.builtin.copy:
+            remote_src: true
+            src: "{{ _checkout.path }}/{{ item.src }}"
+            dest: "{{ ansible_facts['env']['HOME'] }}/.local/{{ item.dest }}"
+            mode: "{{ item.mode }}"
+          loop:
+            - src: target/release/rexy
+              dest: bin/rexy
+              mode: "0755"
+            - src: assets/dev.rexy.client.desktop
+              dest: share/applications/dev.rexy.client.desktop
+              mode: "0644"
+            - src: assets/dev.rexy.client.svg
+              dest: share/icons/hicolor/scalable/apps/dev.rexy.client.svg
+              mode: "0644"
+
+        - name: Record version
+          ansible.builtin.copy:
+            content: "{{ rexy_version }}\n"
+            dest: "{{ ansible_facts['env']['HOME'] }}/.local/share/rexy/version"
+            mode: "0644"
+      always:
+        - name: Clean up tmp dir
+          ansible.builtin.file:
+            path: "{{ _checkout.path }}"
+            state: absent
+          when: _checkout.path is defined

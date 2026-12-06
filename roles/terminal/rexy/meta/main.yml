@@ -1,0 +1,5 @@
+---
+dependencies:
+  - role: mise
+    vars:
+      mise_tools: []

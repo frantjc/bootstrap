@@ -1,0 +1,7 @@
+---
+- name: Uninstall
+  become: true
+  ansible.builtin.apt:
+    name:
+      - ghostty
+    state: absent

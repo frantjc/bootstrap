@@ -1,0 +1,17 @@
+---
+- name: Uninstall package
+  become: true
+  ansible.builtin.apt:
+    name:
+      - rex
+    state: absent
+
+- name: Remove Rex apt repository
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/apt/sources.list.d/rex.sources
+    - /etc/apt/preferences.d/rex
+    - /etc/apt/keyrings/rex-archive-keyring.gpg

@@ -1,3 +1,8 @@
 ---
 dependencies:
   - role: terminal/ghostty
+    vars:
+      ghostty_state: "{{ 'present' if terminal == 'ghostty' else 'absent' }}"
+  - role: terminal/rexy
+    vars:
+      rexy_state: "{{ 'present' if terminal == 'rexy' else 'absent' }}"

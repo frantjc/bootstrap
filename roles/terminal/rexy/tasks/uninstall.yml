@@ -1,0 +1,10 @@
+---
+- name: Uninstall rexy
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.local/{{ item }}"
+    state: absent
+  loop:
+    - bin/rexy
+    - share/applications/dev.rexy.client.desktop
+    - share/icons/hicolor/scalable/apps/dev.rexy.client.svg
+    - share/rexy
