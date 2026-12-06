@@ -42,14 +42,6 @@
         fi
       }
 
-- name: Uninstall k9s plugins
-  vars:
-  ansible.builtin.copy:
-    src: k9s/plugins/
-    dest: "{{ (bootstrap_env | default(ansible_facts['env']))['XDG_CONFIG_HOME'] | default(ansible_facts['env']['HOME'] + '/.config') }}/k9s/plugins"
-    mode: "0644"
-    state: absent
-
 - name: Install sofka plugins
   vars:
   ansible.builtin.command:

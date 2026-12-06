@@ -10,3 +10,12 @@
   ansible.builtin.user:
     name: "{{ ansible_facts['env']['USER'] }}"
     shell: /usr/bin/zsh
+
+# Other roles add blocks to it, and blockinfile fails on a file that does not exist.
+- name: Ensure .zshrc
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
+    state: touch
+    mode: "0644"
+    access_time: preserve
+    modification_time: preserve

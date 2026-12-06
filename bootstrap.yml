@@ -10,7 +10,7 @@
     # - role: gamemode
     # - role: gh
     # - role: jellyfin
-    - role: kubectl
+    # - role: kubectl
     # - role: kind
     - role: mise
       vars:

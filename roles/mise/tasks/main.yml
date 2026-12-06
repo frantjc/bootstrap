@@ -13,6 +13,13 @@
     block: |
       eval "$(mise activate zsh)"
 
+# The alias and fmt tasks below run in it.
+- name: Ensure config dir
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/mise"
+    state: directory
+    mode: "0755"
+
 # Before tools are installed, since settings such as use_versions_host change how versions resolve.
 - name: Configure settings
   ansible.builtin.command:
