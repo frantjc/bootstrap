@@ -1,13 +1,20 @@
 ---
-# install.sh copies the source to /usr/src/xone-<version> (no "v" prefix), so
-# this skips reinstalling the same version but reinstalls when xone_version is bumped.
-- name: Check for xone
-  ansible.builtin.stat:
-    path: "/usr/src/xone-{{ xone_version | regex_replace('^v', '') }}"
-  register: _stat
+# Reinstall unless the module for the running kernel both loads and is
+# xone_version (install.sh stamps the version, without the "v", into the module).
+# Loading matters because DKMS can report a build "installed" that the kernel
+# rejects, e.g. one built against mismatched headers during a release upgrade
+# ("disagrees about version of symbol module_layout").
+# install.sh uninstalls any existing xone before reinstalling.
+- name: Check xone
+  become: true
+  ansible.builtin.shell:
+    cmd: modprobe xone_dongle && modinfo -F version xone_dongle
+  register: _xone
+  changed_when: false
+  failed_when: false
 
 - name: Install xone
-  when: not _stat.stat.exists
+  when: _xone.rc != 0 or _xone.stdout != xone_version | regex_replace('^v', '')
   vars:
     # Kept installed: DKMS rebuilds the module on kernel upgrades.
     _runtime_deps:

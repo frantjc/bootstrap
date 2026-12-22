@@ -31,8 +31,8 @@
           export KUBECONFIG="$(cat "$prev_kubeconfig_state")"
           echo "$KUBECONFIG" > "$cur_kubeconfig_state"
           echo "$prev_kubeconfig" > "$prev_kubeconfig_state"
-        elif [[ $(find "$kubeconfigd" -type f | wc -l) -gt 0 ]]; then
-          selected="$(find "$kubeconfigd" -type f | fzf)" || return 0
+        elif [[ $(find -L "$kubeconfigd" -type f | wc -l) -gt 0 ]]; then
+          selected="$(find -L "$kubeconfigd" -type f | fzf)" || return 0
           [[ -n "$selected" ]] || return 0
           export KUBECONFIG="$selected"
           echo "$KUBECONFIG" > "$cur_kubeconfig_state"

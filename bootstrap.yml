@@ -6,12 +6,11 @@
     # - role: claude
     # - role: dagger
     # - role: discord
-    - role: docker
+    # - role: docker
     # - role: editor
-    # - role: gamemode
-    - role: gh
+    # - role: gh
     # - role: jellyfin
-    # - role: kubectl
+    - role: kubectl
     # - role: kind
     # - role: mise
     #   vars:
