@@ -14,4 +14,4 @@ uv_venv_auto = "source"
 
 [bootstrap.hooks.post-tools]
 description = "Install the default Python"
-run = "mise exec uv -- uv python install {{ vars.python_version }} --default"
+run = "{{ mise_bin }} exec uv -- uv python install {{ vars.python_version }} --default"

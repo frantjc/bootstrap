@@ -19,4 +19,4 @@ permissions = "0600"
 
 [bootstrap.hooks.post-tools]
 description = "Configure RTK"
-run = "mise exec rtk -- rtk init --global --auto-patch --hook-only"
+run = "{{ mise_bin }} exec rtk -- rtk init --global --auto-patch --hook-only"

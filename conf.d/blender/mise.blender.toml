@@ -5,4 +5,4 @@ blender = "4.5.3"
 
 [bootstrap.hooks.post-tools]
 description = "Register Blender with the desktop"
-run = "mise exec blender -- blender --register"
+run = "{{ mise_bin }} exec blender -- blender --register"
