@@ -1,6 +1,10 @@
 [bootstrap.packages]
 "apt:xclip" = "latest"
 
-[shell_alias]
-pbcopy = "xclip -selection clipboard"
-pbpaste = "xclip -selection clipboard -o"
+# Scripts rather than aliases: they work in any program's pipes, and fall back to
+# OSC 52 (the terminal's clipboard) where there is no X display, as over ssh.
+[dotfiles."~/.local/bin/pbcopy"]
+source = "pbcopy"
+
+[dotfiles."~/.local/bin/pbpaste"]
+source = "pbpaste"

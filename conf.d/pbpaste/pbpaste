@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# pbpaste: prints the clipboard. With no X display, as over ssh, asks the terminal
+# for it with OSC 52; Ghostty asks before it answers (clipboard-read).
+set -euo pipefail
+if [ -n "${DISPLAY:-}" ]; then
+  exec xclip -selection clipboard -o
+fi
+exec 3<>/dev/tty
+old="$(stty -g <&3)"
+trap 'stty "$old" <&3' EXIT
+stty -icanon -echo <&3
+printf '\033]52;c;?\a' >&3
+# The reply is ESC ] 52 ; c ; <base64> BEL. Wait long enough to answer Ghostty's prompt.
+if ! IFS= read -r -d $'\a' -t 60 reply <&3; then
+  echo "pbpaste: the terminal didn't send the clipboard" >&2
+  exit 1
+fi
+printf '%s' "${reply##*;}" | base64 -d

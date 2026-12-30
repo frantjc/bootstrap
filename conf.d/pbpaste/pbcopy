@@ -1,0 +1,8 @@
+#!/bin/sh
+# pbcopy: copies stdin to the clipboard. With no X display, as over ssh, asks the
+# terminal to copy it instead, with OSC 52.
+set -e
+if [ -n "$DISPLAY" ]; then
+  exec xclip -selection clipboard
+fi
+printf '\033]52;c;%s\a' "$(base64 | tr -d '\n')" > /dev/tty
