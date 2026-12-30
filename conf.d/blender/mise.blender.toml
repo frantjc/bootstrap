@@ -1,8 +1,21 @@
 # Blender bundles its own Python; Python for everything else is uv's, from the
 # python folder.
 [tools]
-blender = "4.5.3"
+blender = "4"
 
+# Registering copies blender-thumbnailer into a bin/ folder, away from Blender's
+# lib/, so it loads TBB from the system. It must be a copy, not a symlink, for
+# GNOME's bwrap sandbox.
+[bootstrap.packages]
+"apt:libtbb12" = "latest"
+
+# --register makes Blender the default app for .blend files, which only the
+# per-user mode does. --register-allusers adds the thumbnailer, which only the
+# system mode does, in /usr/local. Run as root with sudo, Blender skips its own
+# pkexec prompt.
 [bootstrap.hooks.post-tools]
 description = "Register Blender with the desktop"
-run = "{{ mise_bin }} exec blender -- blender --register"
+run = """
+{{ mise_bin }} exec blender -- blender --register
+sudo "$({{ mise_bin }} which blender)" --register-allusers
+"""
