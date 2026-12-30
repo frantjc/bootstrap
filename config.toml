@@ -4,6 +4,11 @@
 # loads; a mise.<name>.toml is a module that loads only when <name> is
 # selected, with `mise -E <name>` or in miserc.local.toml.
 
+[env]
+# So tasks can call mise before ~/.local/bin is on PATH, as on a first
+# `mise bootstrap`. Hooks don't get [env]: call mise as {{ mise_bin }} there.
+_.path = ["{{ mise_bin | dirname }}"]
+
 [bootstrap.mise_shell_activate]
 # Only the interactive file: ~/.zprofile runs before ~/.local/bin
 # (where mise lives) is on PATH.
@@ -13,7 +18,7 @@ zshrc = true
 # of them use sudo and apt.
 [tasks.bootstrap]
 description = "Run the setup that [bootstrap] can't declare"
-run = "mise run --jobs 1 'bootstrap:*'"
+run = "{{ mise_bin }} run --jobs 1 'bootstrap:*'"
 
 # So that bootstrap:* always matches something.
 [tasks."bootstrap:mise"]
