@@ -1,0 +1,61 @@
+# Configures Claude Code: use with the claude module.
+[tool_alias]
+codebase-memory-mcp = "github:DeusData/codebase-memory-mcp"
+
+[tools]
+codebase-memory-mcp = "0.13"
+
+# `install` writes the MCP server, hooks, agents and skill into Claude Code's
+# config, but with the absolute path of one installed version, which breaks
+# once mise prunes that version. Afterward, point those at mise's shim
+# instead, found as mise does: $MISE_DATA_DIR, else $XDG_DATA_HOME/mise, else
+# ~/.local/share/mise. --skip-binary keeps it from copying itself into
+# ~/.local/bin.
+#
+# `install` doesn't recognize its own config once that rewrite or a version
+# change has touched it: it refuses to replace the MCP server entry and hook
+# scripts, and adds the hooks in settings.json again beside the old ones. So
+# remove all of them first: it writes them again.
+[bootstrap.hooks.post-tools]
+description = "Configure codebase-memory-mcp for Claude Code"
+run = '''
+{{ mise_bin }} exec claude -- claude mcp remove --scope user codebase-memory-mcp >/dev/null 2>&1 || true
+rm -f "$HOME"/.claude/hooks/cbm-*
+if [ -f "$HOME/.claude/settings.json" ]; then
+  python3 - "$HOME/.claude/settings.json" <<'PY'
+import json, sys
+path = sys.argv[1]
+with open(path) as f:
+    settings = json.load(f)
+hooks = settings.get("hooks", {})
+for event in list(hooks):
+    groups = []
+    for group in hooks[event]:
+        group["hooks"] = [
+            h for h in group.get("hooks", [])
+            if not h.get("command", "").endswith("/codebase-memory-mcp")
+        ]
+        if group["hooks"]:
+            groups.append(group)
+    if groups:
+        hooks[event] = groups
+    else:
+        del hooks[event]
+with open(path, "w") as f:
+    json.dump(settings, f, indent=2)
+    f.write("\n")
+PY
+fi
+{{ mise_bin }} exec codebase-memory-mcp -- codebase-memory-mcp install -y --skip-binary --clients=claude --hooks
+shim="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims/codebase-memory-mcp"
+for f in "$HOME/.claude.json" "$HOME/.claude/settings.json"; do
+  if [ -f "$f" ]; then
+    sed -i -E "s#(\"command\": *\")[^\"]*/codebase-memory-mcp\"#\1$shim\"#g" "$f"
+  fi
+done
+for f in "$HOME"/.claude/hooks/cbm-*; do
+  if [ -f "$f" ]; then
+    sed -i -E "s#^BIN='[^']*/codebase-memory-mcp'#BIN='$shim'#" "$f"
+  fi
+done
+'''
