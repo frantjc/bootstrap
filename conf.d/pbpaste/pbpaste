@@ -10,9 +10,11 @@ old="$(stty -g <&3)"
 trap 'stty "$old" <&3' EXIT
 stty -icanon -echo <&3
 printf '\033]52;c;?\a' >&3
-# The reply is ESC ] 52 ; c ; <base64> BEL. Wait long enough to answer Ghostty's prompt.
-if ! IFS= read -r -d $'\a' -t 60 reply <&3; then
+# Ghostty replies ESC ] 52 ; c ; <base64> ESC \, whatever ended the request; base64
+# has no backslash. Wait long enough to answer Ghostty's prompt.
+if ! IFS= read -r -d '\' -t 60 reply <&3; then
   echo "pbpaste: the terminal didn't send the clipboard" >&2
   exit 1
 fi
-printf '%s' "${reply##*;}" | base64 -d
+reply="${reply##*;}"
+printf '%s' "${reply%$'\e'}" | base64 -d
