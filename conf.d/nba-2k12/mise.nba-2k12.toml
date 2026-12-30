@@ -1,0 +1,5 @@
+# nba-2k12-set-myplayer-sp <file.CMG> [amount]: sets MyPlayer's skill points in
+# a save, after backing it up to <file.CMG>.bak. Runs with uv and its Python,
+# from the python folder.
+[dotfiles."~/.local/bin/nba-2k12-set-myplayer-sp"]
+source = "nba-2k12-set-myplayer-sp"

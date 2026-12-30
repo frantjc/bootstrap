@@ -1,7 +1,0 @@
----
-dependencies:
-  - role: mise
-    vars:
-      mise_shell_aliases:
-        pbcopy: xclip -selection clipboard
-        pbpaste: xclip -selection clipboard -o

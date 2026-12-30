@@ -1,0 +1,12 @@
+[vars]
+xone_repo = "https://github.com/dlundqvist/xone.git"
+xone_version = "v0.5.8"
+
+# Kept installed: DKMS rebuilds the module on kernel upgrades.
+[bootstrap.packages]
+"apt:dkms" = "latest"
+"apt:linux-headers-generic" = "latest"
+
+[tasks."bootstrap:xone"]
+description = "Build and install the xone driver"
+run = "./install.sh {{ vars.xone_repo }} {{ vars.xone_version }}"

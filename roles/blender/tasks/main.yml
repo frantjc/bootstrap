@@ -1,4 +1,0 @@
----
-- name: Register blender
-  ansible.builtin.command:
-    cmd: blender --register

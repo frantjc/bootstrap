@@ -1,0 +1,28 @@
+# Needs a container runtime: the docker or podman module.
+[tools]
+kind = "0.31"
+
+[bootstrap.directories."/etc/systemd/system/user@.service.d"]
+
+[bootstrap.files."/etc/systemd/system/user@.service.d/delegate.conf"]
+content = '''
+[Service]
+Delegate=yes
+'''
+
+[bootstrap.files."/etc/modules-load.d/iptables.conf"]
+content = '''
+ip6_tables
+ip6table_nat
+ip_tables
+iptable_nat
+'''
+
+# mise reloads systemd only for services it manages, and user@.service isn't one.
+[tasks."bootstrap:kind"]
+description = "Load the user@.service drop-in"
+run = '''
+if ! systemctl show "user@$(id -u).service" -p DropInPaths | grep -q delegate.conf; then
+  sudo systemctl daemon-reload
+fi
+'''

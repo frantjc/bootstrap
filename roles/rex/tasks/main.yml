@@ -1,8 +1,0 @@
----
-- name: Install
-  when: rex_state == 'present'
-  ansible.builtin.include_tasks: install.yml
-
-- name: Uninstall
-  when: rex_state == 'absent'
-  ansible.builtin.include_tasks: uninstall.yml

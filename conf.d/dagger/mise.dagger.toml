@@ -1,0 +1,9 @@
+[tools]
+dagger = "1"
+
+[env]
+DAGGER_NO_NAG = "1"
+DO_NOT_TRACK = "1"
+
+[shell_alias]
+dag = "dagger"

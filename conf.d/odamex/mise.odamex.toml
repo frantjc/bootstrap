@@ -1,0 +1,3 @@
+[tasks."bootstrap:odamex"]
+description = "Build and install Odamex"
+run = "./install.sh"

@@ -1,0 +1,59 @@
+[bootstrap.packages]
+"apt:steam" = "latest"
+"apt:steamcmd" = "latest"
+
+# steamcmd is i386-only, and mise neither enables an architecture nor answers
+# debconf prompts other than with their defaults, which for the Steam license
+# is not "I AGREE".
+[bootstrap.hooks.pre-packages]
+description = "Prepare apt for steamcmd"
+run = '''
+if ! dpkg --print-foreign-architectures | grep -qx i386; then
+  sudo dpkg --add-architecture i386
+fi
+if ! dpkg-query -W steamcmd >/dev/null 2>&1; then
+  printf '%s\n' 'steam steam/question select I AGREE' 'steam steam/license note ' | sudo debconf-set-selections
+fi
+'''
+
+[tasks."bootstrap:steam"]
+description = "Make Steam the default steam:// handler"
+run = '''
+for scheme in x-scheme-handler/steam x-scheme-handler/steamlink; do
+  if [ "$(xdg-mime query default "$scheme")" != steam.desktop ]; then
+    xdg-mime default steam.desktop "$scheme"
+  fi
+done
+'''
+
+# zsh-only: <-> matches a number.
+[dotfiles."~/.zshrc/steam"]
+block = '''
+cleanup-steamapp-shadercache () {
+  local appid="$1" steamdir="${STEAM_DIR:-$HOME/.steam/steam}"
+  if [[ "$appid" != <-> ]]; then
+    echo "usage: cleanup-steamapp-shadercache <appid>" >&2
+    return 1
+  fi
+  local dir="$steamdir/steamapps/shadercache/$appid"
+  if [[ ! -d "$dir" ]]; then
+    echo "no shader cache found at $dir"
+    return 0
+  fi
+  rm -rf -- "$dir"
+}
+
+cleanup-overwatch-shadercache () {
+  cleanup-steamapp-shadercache 2357570
+}
+'''
+
+[shell_alias]
+clear-overwatch-shadercache = "cleanup-overwatch-shadercache"
+clean-overwatch-shadercache = "cleanup-overwatch-shadercache"
+cleanup-ow-shadercache = "cleanup-overwatch-shadercache"
+clear-ow-shadercache = "cleanup-overwatch-shadercache"
+clean-ow-shadercache = "cleanup-overwatch-shadercache"
+cleanup-ow-cache = "cleanup-overwatch-shadercache"
+clear-ow-cache = "cleanup-overwatch-shadercache"
+clean-ow-cache = "cleanup-overwatch-shadercache"

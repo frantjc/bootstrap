@@ -1,0 +1,8 @@
+# kubectl plugin manager; use with the kubectl module. mise installs krew (as
+# kubectl-krew too, so `kubectl krew` works), and the plugins it installs go
+# to ~/.krew/bin.
+[tools]
+krew = "0.5"
+
+[env]
+_.path = ["~/.krew/bin"]

@@ -1,0 +1,11 @@
+[vars]
+pokemon_reborn_url = "https://pkmnfan.games/reborn-linux"
+pokemon_rejuvenation_mega_url = "https://mega.nz/file/RAoj0ZjZ#5XJMHmoAp9DiJl67txXp5qpEVhHCS3eFP9c9c7bM2xU"
+
+[tasks."bootstrap:pokemon-reborn"]
+description = "Install Pokémon Reborn"
+run = "./reborn.sh '{{ vars.pokemon_reborn_url }}'"
+
+[tasks."bootstrap:pokemon-rejuvenation"]
+description = "Install Pokémon Rejuvenation"
+run = "./rejuvenation.sh '{{ vars.pokemon_rejuvenation_mega_url }}'"

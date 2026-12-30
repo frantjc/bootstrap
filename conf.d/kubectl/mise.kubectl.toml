@@ -1,0 +1,59 @@
+[tool_alias]
+sofka = "github:nklmilojevic/sofka"
+
+[tools]
+fzf = "0.75"
+helm = "4"
+# k9s = "0.51"
+sofka = "0.42"
+kubectl = "1.36"
+kubectx = "0.11"
+kubens = "0.11"
+yq = "4"
+
+[shell_alias]
+k = "kubectl"
+k9 = "sofka"
+k9s = "sofka"
+kcfg = "kubecfg"
+kctx = "kubectx"
+kns = "kubens"
+
+[dotfiles."~/.zshrc/kubecfg"]
+block = '''
+prev_kubeconfig_state="$HOME/.kube/.prev"
+cur_kubeconfig_state="$HOME/.kube/.cur"
+
+default_kubeconfig="$HOME/.kube/config"
+
+if [ ! -f "$prev_kubeconfig_state" ]; then
+  echo "$default_kubeconfig" > "$prev_kubeconfig_state"
+fi
+
+if [ ! -f "$cur_kubeconfig_state" ]; then
+  echo "$default_kubeconfig" > "$cur_kubeconfig_state"
+fi
+
+export KUBECONFIG="$(cat "$cur_kubeconfig_state")"
+
+kubeconfigd="$HOME/.kube/config.d"
+
+mkdir -p "$kubeconfigd"
+
+kubecfg () {
+  local prev_kubeconfig="${KUBECONFIG:-"$default_kubeconfig"}" selected
+  if [[ "$1" == "-" ]]; then
+    export KUBECONFIG="$(cat "$prev_kubeconfig_state")"
+    echo "$KUBECONFIG" > "$cur_kubeconfig_state"
+    echo "$prev_kubeconfig" > "$prev_kubeconfig_state"
+  elif [[ $(find -L "$kubeconfigd" -type f | wc -l) -gt 0 ]]; then
+    selected="$(find -L "$kubeconfigd" -type f | fzf)" || return 0
+    [[ -n "$selected" ]] || return 0
+    export KUBECONFIG="$selected"
+    echo "$KUBECONFIG" > "$cur_kubeconfig_state"
+    echo "$prev_kubeconfig" > "$prev_kubeconfig_state"
+  else
+    echo "no files found in ${kubeconfigd}"
+  fi
+}
+'''

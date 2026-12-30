@@ -1,0 +1,9 @@
+# For the flatpak-user: packages of other modules. mise doesn't add remotes.
+[bootstrap.packages]
+"apt:flatpak" = "latest"
+
+# On a fresh machine flatpak isn't installed yet when this runs, so its
+# packages wait for a second `mise bootstrap`.
+[bootstrap.hooks.pre-packages]
+description = "Add the Flathub remote for this user"
+run = "if command -v flatpak >/dev/null; then flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; fi"

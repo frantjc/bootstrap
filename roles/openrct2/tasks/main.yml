@@ -1,6 +1,0 @@
----
-- name: Install
-  community.general.flatpak:
-    method: user
-    name:
-      - io.openrct2.OpenRCT2

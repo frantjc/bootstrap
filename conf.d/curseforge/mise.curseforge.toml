@@ -1,0 +1,11 @@
+# Only a .deb, no apt repository.
+[tasks."bootstrap:curseforge"]
+description = "Install CurseForge"
+run = '''
+if ! dpkg-query -W curseforge >/dev/null 2>&1; then
+  deb="$(mktemp --suffix=.deb)"
+  trap 'rm -f "$deb"' EXIT
+  curl -fsSLo "$deb" https://curseforge.overwolf.com/downloads/curseforge-latest-linux.deb
+  sudo apt-get install -y "$deb"
+fi
+'''

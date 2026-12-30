@@ -1,0 +1,21 @@
+# Global mise config: ~/.config/mise links to this repository. See README.md.
+#
+# Each folder in conf.d/ is one piece of setup. A folder's mise.toml always
+# loads; a mise.<name>.toml is a module that loads only when <name> is
+# selected, with `mise -E <name>` or in miserc.local.toml.
+
+[bootstrap.mise_shell_activate]
+# Only the interactive file: ~/.zprofile runs before ~/.local/bin
+# (where mise lives) is on PATH.
+zshrc = true
+
+# Runs each selected folder's bootstrap:<name> task, one at a time, since many
+# of them use sudo and apt.
+[tasks.bootstrap]
+description = "Run the setup that [bootstrap] can't declare"
+run = "mise run --jobs 1 'bootstrap:*'"
+
+# So that bootstrap:* always matches something.
+[tasks."bootstrap:mise"]
+hide = true
+run = "true"

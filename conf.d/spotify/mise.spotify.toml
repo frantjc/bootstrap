@@ -1,0 +1,9 @@
+[bootstrap.apt.sources.spotify]
+uris = "https://repository.spotify.com"
+suites = "stable"
+components = "non-free"
+key = "https://download.spotify.com/debian/pubkey_5384CE82BA52C83A.asc"
+fingerprint = "E109 6BCB FF6D 4187 96DE  7851 5384 CE82 BA52 C83A"
+
+[bootstrap.packages]
+"apt:spotify-client" = "latest"

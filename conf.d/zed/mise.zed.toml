@@ -1,0 +1,7 @@
+[tasks."bootstrap:zed"]
+description = "Install Zed"
+run = '''
+if [ ! -e "$HOME/.local/zed.app" ]; then
+  curl -fsSL https://zed.dev/install.sh | sh
+fi
+'''

@@ -1,0 +1,7 @@
+# Needs the flatpak module.
+[bootstrap.packages]
+"flatpak-user:io.github.ebkr.r2modman" = "latest"
+
+[tasks."bootstrap:r2modman"]
+description = "Open steam:// links from r2modman with Steam"
+run = "../steam/links.sh io.github.ebkr.r2modman"

@@ -1,0 +1,22 @@
+[tool_alias]
+copilot-api = "npm:@jeffreycao/copilot-api"
+
+[tools]
+claude = "2"
+# node = "26"
+# copilot-api = "2"
+rtk = "1"
+
+# Claude Code runs commands in bash (see settings.json), so give bash mise too.
+[bootstrap.mise_shell_activate]
+bashrc = true
+
+# Only the keys in settings.json; the rest of the file stays Claude Code's.
+[dotfiles."~/.claude/settings.json/shell"]
+source = "settings.json"
+merge = true
+permissions = "0600"
+
+[bootstrap.hooks.post-tools]
+description = "Configure RTK"
+run = "mise exec rtk -- rtk init --global --auto-patch --hook-only"

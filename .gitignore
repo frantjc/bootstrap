@@ -1,1 +1,33 @@
-.venv/
+# ~/.config/mise is this repository, so anything a tool writes there lands
+# here. Ignore what must never be committed.
+
+# Per-machine mise config, including the history origin that
+# `mise dot origin set` writes to config.local.toml.
+*.local.toml
+
+# Credentials mise can keep in its config directory.
+github_tokens.toml
+hosts.yml
+age.txt
+
+# Tracking entries `mise dot track` writes for this machine.
+conf.d/dotfiles-tracking.toml
+
+# Secrets in general.
+.env
+.env.*
+.netrc
+*.key
+*.pem
+*.p12
+*.pfx
+*.kdbx
+id_*
+*token*
+*secret*
+credentials*
+
+# Editor and OS leftovers.
+*~
+*.swp
+.DS_Store

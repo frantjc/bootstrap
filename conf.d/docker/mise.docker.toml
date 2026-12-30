@@ -1,0 +1,29 @@
+# Pick docker or podman. Selecting one doesn't uninstall the other: see
+# README.md.
+[bootstrap.apt.sources.docker]
+uris = "https://download.docker.com/linux/ubuntu"
+components = "stable"
+key = "https://download.docker.com/linux/ubuntu/gpg"
+fingerprint = "9DC8 5822 9FC7 DD38 854A  E2D8 8D81 803C 0EBF CD88"
+
+[bootstrap.packages]
+# Unofficial packages that conflict with Docker's.
+"apt:docker.io" = { state = "absent" }
+"apt:docker-compose" = { state = "absent" }
+"apt:docker-compose-v2" = { state = "absent" }
+"apt:docker-doc" = { state = "absent" }
+"apt:podman-docker" = { state = "absent" }
+
+"apt:docker-ce" = "latest"
+"apt:docker-ce-cli" = "latest"
+"apt:containerd.io" = "latest"
+# "apt:docker-buildx-plugin" = "latest"
+# "apt:docker-compose-plugin" = "latest"
+"apt:golang-docker-credential-helpers" = "latest"
+"apt:libsecret-tools" = "latest"
+
+# Sets only credsStore; the rest of the file stays Docker's.
+[dotfiles."~/.docker/config.json/creds-store"]
+source = "config.json"
+merge = true
+permissions = "0600"

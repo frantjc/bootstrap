@@ -1,0 +1,3 @@
+# Needs the flatpak module.
+[bootstrap.packages]
+"flatpak-user:chat.revolt.RevoltDesktop" = "latest"

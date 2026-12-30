@@ -1,3 +1,0 @@
----
-# The Python that `python` and `python3` in ~/.local/bin run outside a project.
-python_version: "3.15.2"

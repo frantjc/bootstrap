@@ -1,0 +1,8 @@
+# Blender bundles its own Python; Python for everything else is uv's, from the
+# python folder.
+[tools]
+blender = "4.5.3"
+
+[bootstrap.hooks.post-tools]
+description = "Register Blender with the desktop"
+run = "mise exec blender -- blender --register"

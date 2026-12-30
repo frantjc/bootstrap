@@ -1,0 +1,15 @@
+[dotfiles."~/.zshrc/zinit"]
+block = '''
+zinit ice compile'(pure|async).zsh' pick'async.zsh' src'pure.zsh'
+zinit light sindresorhus/pure
+'''
+
+# Before dotfiles: the installer adds its own lines to ~/.zshrc, which have to
+# come before the block above.
+[bootstrap.hooks.pre-dotfiles]
+description = "Install Zinit"
+run = '''
+if [ ! -e "$HOME/.local/share/zinit/zinit.git" ]; then
+  curl -fsSL https://raw.githubusercontent.com/zdharma-continuum/zinit/HEAD/scripts/install.sh | bash
+fi
+'''

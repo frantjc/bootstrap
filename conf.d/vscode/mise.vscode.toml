@@ -1,0 +1,19 @@
+# Pick vscode or zed. The .deb adds Microsoft's apt repository itself (as
+# vscode.sources), which then keeps it up to date, so mise doesn't declare it:
+# two sources for one repository with different keys break apt.
+[tasks."bootstrap:vscode"]
+description = "Install Visual Studio Code"
+run = '''
+if ! dpkg-query -W code >/dev/null 2>&1; then
+  deb="$(mktemp --suffix=.deb)"
+  trap 'rm -f "$deb"' EXIT
+  curl -fsSLo "$deb" 'https://code.visualstudio.com/sha/download?build=stable&os=linux-deb-x64'
+  sudo apt-get install -y "$deb"
+fi
+'''
+
+# The Dev Containers extension's `devcontainer` CLI.
+[env]
+_.path = [
+  "{{ xdg_config_home }}/Code/User/globalStorage/ms-vscode-remote.remote-containers/cli-bin",
+]

@@ -1,0 +1,8 @@
+[bootstrap.packages]
+"apt:zsh" = "latest"
+
+[bootstrap.user]
+login_shell = "zsh"
+
+[shell_alias]
+bios = "systemctl reboot --firmware-setup"

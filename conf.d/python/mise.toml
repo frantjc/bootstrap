@@ -1,0 +1,17 @@
+# uv installs and owns every Python; mise only installs uv. A project pins its version in
+# .python-version or requires-python, which uv reads, rather than in mise.toml.
+[vars]
+# The Python that `python` and `python3` in ~/.local/bin run outside a project.
+python_version = "3.15"
+
+[tools]
+uv = "0.13"
+
+[settings.python]
+# Only activate .venv: `uv run` and `uv sync` create it with the project's Python, where
+# mise's create would use its own.
+uv_venv_auto = "source"
+
+[bootstrap.hooks.post-tools]
+description = "Install the default Python"
+run = "mise exec uv -- uv python install {{ vars.python_version }} --default"

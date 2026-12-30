@@ -1,0 +1,3 @@
+# Needs the flatpak module.
+[bootstrap.packages]
+"flatpak-user:io.openrct2.OpenRCT2" = "latest"

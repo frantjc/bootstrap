@@ -1,0 +1,6 @@
+[bootstrap.packages]
+"snap:discord" = "latest"
+
+[tasks."bootstrap:discord"]
+description = "Open steam:// links from Discord with Steam"
+run = "../steam/links.sh snap.discord"

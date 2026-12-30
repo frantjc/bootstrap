@@ -1,9 +1,0 @@
----
-dependencies:
-  - role: mise
-    vars:
-      mise_tools:
-        - python@3.14.3
-        - blender@4.5.3
-      mise_settings:
-        python.uv_venv_auto: "create|source"

@@ -1,0 +1,9 @@
+# Keys in the global Git config; keys not declared here stay as they are. The
+# credential helpers are the gh module's.
+[bootstrap.packages]
+"apt:git" = "latest"
+
+# Git's default global excludes file. Only this line is managed, since Claude
+# Code adds this same line itself.
+[dotfiles."~/.config/git/ignore/claude"]
+line = "**/.claude/settings.local.json"

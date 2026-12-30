@@ -1,0 +1,9 @@
+# Needs the flatpak module.
+# A .flatpakref, which brings its own remote; mise only installs by app ID.
+[tasks."bootstrap:rvgl"]
+description = "Install RVGL"
+run = '''
+if ! flatpak info --user org.rvgl.rvmm >/dev/null 2>&1; then
+  flatpak install --user --noninteractive https://mickael9.github.io/rvgl-flatpak/rvgl.flatpakref
+fi
+'''

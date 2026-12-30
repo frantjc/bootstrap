@@ -1,8 +1,0 @@
----
-- name: Remove user install
-  ansible.builtin.file:
-    path: "{{ ansible_facts['env']['HOME'] }}/.local/bin/{{ item }}"
-    state: absent
-  loop:
-    - rex
-    - rex-open

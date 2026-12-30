@@ -1,0 +1,6 @@
+[bootstrap.packages]
+"apt:xclip" = "latest"
+
+[shell_alias]
+pbcopy = "xclip -selection clipboard"
+pbpaste = "xclip -selection clipboard -o"

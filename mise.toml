@@ -1,9 +1,0 @@
-[tools]
-uv = "0.14.0"
-
-[hooks]
-postinstall = "uv run --project {{config_root}} ansible-galaxy collection install -r {{config_root}}/requirements.yml"
-
-[tasks.bootstrap]
-description = "Bootstrap this machine"
-run = "uv run --project {{config_root}} ansible-playbook {{config_root}}/bootstrap.yml -K -i {{config_root}}/inventory/localhost.ini"
